@@ -1,0 +1,310 @@
+{
+  "configuration" : { },
+  "description" : "Arquitetura atual do sistema",
+  "documentation" : {
+    "decisions" : [ {
+      "content" : "# 1. Adotar arquitetura de monólito modular\n\nDate: 2026-12-09\n\n## Status\n\nAccepted\n\n## Contexto\n\nO Nexus Commerce é um sistema de comércio eletrônico em desenvolvimento incremental.\n\nPrecisamos estabelecer uma arquitetura que permita evoluir funcionalidades, preservar a separação dos domínios de negócio e controlar a complexidade operacional e os custos de infraestrutura.\n\n## Alternativas consideradas\n\n### Monólito tradicional\n\n- Menor complexidade inicial.\n    \n- Risco de acoplamento excessivo entre funcionalidades caso não existam fronteiras bem definidas.\n    \n\n### Monólito modular\n\n- Uma única aplicação implantável.\n    \n- Separação lógica entre módulos de negócio.\n    \n- Menor complexidade operacional que microsserviços.\n    \n- Possibilidade de extração futura de módulos.\n    \n\n### Microsserviços\n\n- Implantação e escalabilidade independentes.\n    \n- Maior complexidade de comunicação, observabilidade, consistência de dados e operação.\n    \n\n## Decisão\n\nAdotar inicialmente um monólito modular utilizando Java 25, Spring Boot e PostgreSQL.\n\nOrganizar os módulos de negócio com fronteiras explícitas e aplicar arquitetura hexagonal para proteger o núcleo das dependências de infraestrutura.\n\n## Consequências\n\n### Positivas\n\n- Simplificação da implantação.\n    \n- Menor custo operacional inicial.\n    \n- Maior facilidade de desenvolvimento e testes integrados.\n    \n- Evolução incremental da arquitetura.\n    \n\n### Negativas\n\n- Implantação conjunta dos módulos.\n    \n- Escalabilidade inicialmente compartilhada.\n    \n- Necessidade de disciplina para preservar as fronteiras arquiteturais.\n    \n\n## Critérios para revisão\n\nReavaliar a decisão quando existirem evidências de:\n\n- Necessidade de escalabilidade independente.\n    \n- Necessidade de isolamento de falhas.\n    \n- Conflitos recorrentes nos ciclos de implantação.\n    \n- Gargalos operacionais ou organizacionais.\n    \n\nA adoção de microsserviços deverá ser motivada por necessidades concretas, e não apenas por tendências tecnológicas.",
+      "date" : "2026-12-09T00:00:00Z",
+      "format" : "Markdown",
+      "id" : "1",
+      "status" : "Accepted",
+      "title" : "Adotar arquitetura de monólito modular"
+    } ]
+  },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-09T19:06:26Z",
+  "model" : {
+    "people" : [ {
+      "description" : "Utiliza as funcionalidades disponíveis.",
+      "id" : "1",
+      "name" : "Consumidor da API",
+      "properties" : {
+        "structurizr.dsl.identifier" : "consumidor"
+      },
+      "relationships" : [ {
+        "description" : "Cadastra e consulta produtos",
+        "destinationId" : "3",
+        "id" : "9",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTP / JSON"
+      }, {
+        "description" : "Cadastra e consulta produtos",
+        "destinationId" : "2",
+        "id" : "10",
+        "linkedRelationshipId" : "9",
+        "sourceId" : "1",
+        "technology" : "HTTP / JSON"
+      }, {
+        "description" : "Envia requisições",
+        "destinationId" : "4",
+        "id" : "12",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTP / JSON"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "containers" : [ {
+        "components" : [ {
+          "description" : "CatalogoController: recebe requisições REST.",
+          "documentation" : { },
+          "id" : "4",
+          "name" : "Adaptador HTTP",
+          "properties" : {
+            "structurizr.dsl.identifier" : "controller"
+          },
+          "relationships" : [ {
+            "description" : "Invoca pela porta Catalogo",
+            "destinationId" : "5",
+            "id" : "13",
+            "sourceId" : "4",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Spring MVC"
+        }, {
+          "description" : "CatalogoService: implementa Catalogo e depende da porta RepositorioProdutos.",
+          "documentation" : { },
+          "id" : "5",
+          "name" : "Serviço de Aplicação",
+          "properties" : {
+            "structurizr.dsl.identifier" : "servico"
+          },
+          "relationships" : [ {
+            "description" : "Aplica regras de negócio",
+            "destinationId" : "6",
+            "id" : "14",
+            "sourceId" : "5",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza pela porta RepositorioProdutos",
+            "destinationId" : "7",
+            "id" : "15",
+            "sourceId" : "5",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Java"
+        }, {
+          "description" : "Produto, Sku e Preco: regras e invariantes de negócio.",
+          "documentation" : { },
+          "id" : "6",
+          "name" : "Domínio",
+          "properties" : {
+            "structurizr.dsl.identifier" : "dominio"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Java"
+        }, {
+          "description" : "RepositorioProdutosJdbc: implementa a porta RepositorioProdutos.",
+          "documentation" : { },
+          "id" : "7",
+          "name" : "Adaptador JDBC",
+          "properties" : {
+            "structurizr.dsl.identifier" : "repositorio"
+          },
+          "relationships" : [ {
+            "description" : "Reconstrói entidades",
+            "destinationId" : "6",
+            "id" : "16",
+            "sourceId" : "7",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Persiste e consulta produtos",
+            "destinationId" : "8",
+            "id" : "17",
+            "sourceId" : "7",
+            "tags" : "Relationship",
+            "technology" : "JDBC / SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Spring JDBC"
+        } ],
+        "description" : "Monólito modular com arquitetura hexagonal no Catálogo.",
+        "documentation" : { },
+        "id" : "3",
+        "name" : "Backend",
+        "properties" : {
+          "structurizr.dsl.identifier" : "backend"
+        },
+        "relationships" : [ {
+          "description" : "Persiste e consulta dados",
+          "destinationId" : "8",
+          "id" : "11",
+          "sourceId" : "3",
+          "tags" : "Relationship",
+          "technology" : "JDBC / SQL"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Java 25 / Spring Boot"
+      }, {
+        "description" : "Armazena os dados do sistema.",
+        "documentation" : { },
+        "id" : "8",
+        "name" : "Banco de Dados",
+        "properties" : {
+          "structurizr.dsl.identifier" : "banco"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL 16"
+      } ],
+      "description" : "Sistema de comércio eletrônico.",
+      "documentation" : { },
+      "id" : "2",
+      "name" : "Nexus Commerce",
+      "properties" : {
+        "structurizr.dsl.identifier" : "nexus"
+      },
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "Nexus Commerce",
+  "properties" : {
+    "structurizr.inspection.error" : "7",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "TopBottom",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "containerId" : "3",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "C3-Catalogo",
+      "name" : "Component View: Nexus Commerce - Backend",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "12"
+      }, {
+        "id" : "13"
+      }, {
+        "id" : "14"
+      }, {
+        "id" : "15"
+      }, {
+        "id" : "16"
+      }, {
+        "id" : "17"
+      } ]
+    } ],
+    "configuration" : {
+      "styles" : {
+        "elements" : [ {
+          "background" : "#85bbf0",
+          "color" : "#000000",
+          "tag" : "Component"
+        }, {
+          "background" : "#438dd5",
+          "color" : "#ffffff",
+          "tag" : "Container"
+        }, {
+          "background" : "#438dd5",
+          "color" : "#ffffff",
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "background" : "#08427b",
+          "color" : "#ffffff",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "background" : "#1168bd",
+          "color" : "#ffffff",
+          "tag" : "Software System"
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "C2-Containeres",
+      "name" : "Container View: Nexus Commerce",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "11"
+      }, {
+        "id" : "9"
+      } ],
+      "softwareSystemId" : "2"
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "C1-Contexto",
+      "name" : "System Context View: Nexus Commerce",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "10"
+      } ],
+      "softwareSystemId" : "2"
+    } ]
+  }
+}

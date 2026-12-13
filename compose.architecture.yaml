@@ -1,0 +1,8 @@
+services:
+  structurizr:
+    image: structurizr/structurizr:latest
+    command: local
+    ports:
+      - "127.0.0.1:8085:8080"
+    volumes:
+      - ./docs/architecture:/usr/local/structurizr

@@ -1,0 +1,42 @@
+server:
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: nexuscommerce
+
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5433/nexus
+    username: nexus_dev
+    password: ${NEXUS_DB_PASSWORD}
+
+  flyway:
+    enabled: true
+
+  mongodb:
+    host: 127.0.0.1
+    port: 27018
+    database: nexus_avaliacoes
+    username: nexus_admin
+    password: ${NEXUS_MONGO_PASSWORD}
+    authentication-database: admin
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://127.0.0.1:4318/v1/traces

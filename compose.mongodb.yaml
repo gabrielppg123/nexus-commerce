@@ -1,0 +1,13 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: nexus_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${NEXUS_MONGO_PASSWORD:?defina a senha local}
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
