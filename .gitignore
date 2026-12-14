@@ -52,3 +52,7 @@ frontend/.vite/
 
 # Structurizr - arquivos temporários
 docs/architecture/.structurizr/
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
